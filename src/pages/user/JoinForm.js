@@ -1,0 +1,83 @@
+import axios from "axios";
+import React, { useState } from "react";
+import { Button, Form } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
+
+const JoinForm = (props) => {
+  const navigate = useNavigate();
+  const [user, setUser] = useState({
+    username: "",
+    password: "",
+    email: ""
+  });
+
+  function changeValue(e) {
+    console.log(e);
+    setUser({
+      ...user,
+      [e.target.name]: e.target.value,
+    });
+    console.log(user); // 여기서는 정확하게 확인 안됨 / 리랜더링 되는 시점에 확인 가능
+  }
+
+  async function submitJoin(e) {
+    e.preventDefault(); // 새로고침 막기 (action 발동 막기)
+    // 통신 코드 작성
+    try {
+      await axios({
+        method: "POST",
+        url: "http://localhost:8080/join",
+        data: user, // body - axios는 js 오브젝트를 전달하면 json으로 변환해서 전달함
+        headers: {
+          "Content-Type": "application/json",
+        }
+      });
+  
+      navigate("/login-form"); // 회원가입 되면 login-form으로 이동
+    } catch (error) {
+      //console.log(error);
+      alert(error.response.data.msg); // error.response - 객체 / data.msg - spring의 오류 메세지
+    }
+
+  }
+
+//console.log(user);  // 리랜더링될 때 상태 비교
+  return (
+    <Form>
+      <Form.Group>
+        <Form.Label>Username</Form.Label>
+        <Form.Control
+          type="text"
+          placeholder="Enter username"
+          name="username"
+          onChange={changeValue}
+        />
+      </Form.Group>
+
+      <Form.Group>
+        <Form.Label>Password</Form.Label>
+        <Form.Control
+          type="password"
+          placeholder="Enter password"
+          name="password"
+          onChange={changeValue}
+        />
+      </Form.Group>
+
+      <Form.Group>
+        <Form.Label>Email</Form.Label>
+        <Form.Control
+          type="email"
+          placeholder="Enter email"
+          name="email"
+          onChange={changeValue}
+        />
+      </Form.Group>
+      <Button variant="primary" type="submit" onClick={submitJoin}>
+        회원가입
+      </Button>
+    </Form>
+  );
+};
+
+export default JoinForm;
